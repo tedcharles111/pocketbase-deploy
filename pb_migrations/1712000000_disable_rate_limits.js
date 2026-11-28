@@ -1,16 +1,20 @@
 /// <reference path="../pb_data/types.d.ts" />
-migrate((db) => {
-    const settings = $app.settings()
+
+migrate((app) => {
+    // 1. Ask PocketBase for the current settings
+    let settings = app.settings();
     
-    // Force disable rate limits globally
-    settings.rateLimits.enabled = false
-    settings.rateLimits.rules = []
+    // 2. Tell PocketBase to turn the rate limiter OFF
+    settings.rateLimits.enabled = false;
     
-    // Save the settings back to the database
-    $app.dao().saveSettings(settings)
-}, (db) => {
-    // Rollback: re-enable rate limits
-    const settings = $app.settings()
-    settings.rateLimits.enabled = true
-    $app.dao().saveSettings(settings)
-})
+    // 3. Erase any existing rules so nothing can trigger a 429 error
+    settings.rateLimits.rules = [];
+    
+    // 4. Save these changes permanently into the database
+    app.save(settings);
+}, (app) => {
+    // This is the "down" migration, which runs if you ever need to undo this
+    let settings = app.settings();
+    settings.rateLimits.enabled = true;
+    app.save(settings);
+});
