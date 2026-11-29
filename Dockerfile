@@ -18,8 +18,9 @@ RUN curl -L https://github.com/benbjohnson/litestream/releases/download/v0.3.9/l
 COPY pocketbase /pb/pocketbase
 RUN chmod +x /pb/pocketbase
 
-# 👇 THIS IS THE NEW LINE THAT SAVES YOUR RATE LIMITS 👇
+# 👇 COPYING MIGRATIONS AND HOOKS TO PERMANENTLY DISABLE RATE LIMITS 👇
 COPY pb_migrations /pb/pb_migrations
+COPY pb_hooks /pb/pb_hooks
 
 # Copy Litestream config and startup script
 COPY litestream.yml /etc/litestream.yml
