@@ -1,20 +1,24 @@
 /// <reference path="../pb_data/types.d.ts" />
 
 migrate((db) => {
-    // Get the global app instance settings for PB v0.22
-    const settings = $app.settings();
+    // 1. Create a database manager (Dao) using the migration's connection
+    const dao = new Dao(db);
     
-    // Turn off rate limits
+    // 2. Fetch the current settings
+    const settings = dao.findSettings();
+    
+    // 3. Turn off rate limits
     settings.rateLimits.enabled = false;
     
-    // Clear all rules
+    // 4. Clear all rules
     settings.rateLimits.rules = [];
     
-    // Save using the v0.22 DAO
-    $app.dao().saveSettings(settings);
+    // 5. Save permanently
+    dao.saveSettings(settings);
 }, (db) => {
-    // Rollback if ever needed
-    const settings = $app.settings();
+    // Rollback (just in case)
+    const dao = new Dao(db);
+    const settings = dao.findSettings();
     settings.rateLimits.enabled = true;
-    $app.dao().saveSettings(settings);
+    dao.saveSettings(settings);
 });
