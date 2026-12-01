@@ -2,16 +2,12 @@ onAfterBootstrap((e) => {
     try {
         const settings = $app.settings()
         
-        // Check if rateLimits object exists (PB v0.22 quirk)
-        if (!settings.rateLimits) {
-            settings.rateLimits = { enabled: false, rules: [] }
-        } else {
-            settings.rateLimits.enabled = false
-            settings.rateLimits.rules = []
-        }
+        // In v0.23+, this is fully writable
+        settings.rateLimits.enabled = false
+        settings.rateLimits.rules = []
         
-        $app.dao().saveSettings(settings)
-        console.log("✅ Rate limits permanently disabled via hook.")
+        $app.save(settings)
+        console.log("✅ Rate limits permanently disabled via v0.23 hook.")
     } catch (err) {
         console.log("❌ Hook error:", err)
     }
