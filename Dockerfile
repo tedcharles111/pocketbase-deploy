@@ -18,7 +18,7 @@ RUN curl -L https://github.com/benbjohnson/litestream/releases/download/v0.3.9/l
 COPY pocketbase /pb/pocketbase
 RUN chmod +x /pb/pocketbase
 
-# Copy hooks (this handles the rate limits now)
+# Copy hooks
 COPY pb_hooks /pb/pb_hooks
 
 # Copy Litestream config and startup script
